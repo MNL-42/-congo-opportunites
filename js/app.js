@@ -64,6 +64,8 @@
     $("#profileName").textContent = user ? name : "Profil non connecté";
     $("#profileEmail").textContent = user?.email || "Connecte-toi pour commencer ton profil.";
     const signOutButton = $("#profileSignOut"); if (signOutButton) signOutButton.hidden = !user;
+    const profileIntro = $("#view-profil .empty-state");
+    if (profileIntro) profileIntro.hidden = Boolean(user);
     if (user && dialog.open) dialog.close();
   }
 

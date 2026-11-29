@@ -400,3 +400,13 @@ html.light-mode input,html.light-mode select,html.light-mode textarea{background
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+.profile-edit-form{display:grid;gap:14px;margin-top:18px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.profile-cv-note{margin:-7px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.profile-cv-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:1px solid #10b98155;border-radius:11px;color:var(--green2);text-decoration:none;font-size:13px;font-weight:700}
+.profile-cv-cta:hover{background:#10b98112}
+.profile-cv-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid #10b98155;border-radius:12px;background:#10b9810d;font-size:13px}
+.profile-cv-preview[hidden]{display:none}
+.profile-cv-preview span{color:var(--muted)}
+.profile-cv-preview a{color:var(--green2);font-weight:700;text-decoration:none}
+@media(max-width:480px){.profile-edit-form{padding:15px}.profile-cv-preview{align-items:flex-start;flex-direction:column}}

@@ -62,11 +62,17 @@
   }
 
 
+  function renderCvLink(url){
+    const box=$("#profileCvPreview"), link=$("#profileCvOpen");
+    if(!box||!link)return;
+    if(url){link.href=url;box.hidden=false;}else{link.removeAttribute("href");box.hidden=true;}
+  }
+
   async function syncProfile(session){
     if(!client || !session?.user) return;
     const user=session.user;
     const fallback=String(user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "Membre").slice(0,70);
-    const {data:profile,error}=await client.from("profiles").select("display_name,username,bio,city").eq("id",user.id).maybeSingle();
+    const {data:profile,error}=await client.from("profiles").select("display_name,username,bio,city,cv_url").eq("id",user.id).maybeSingle();
     if(error){console.warn("Profil indisponible:",error.message);return;}
     const name=profile?.display_name || fallback;
     const nameNode=$("#profileName"), emailNode=$("#profileEmail");
@@ -81,7 +87,11 @@
           <label class="auth-field">Nom affiché<input name="display_name" maxlength="70" required></label>
           <label class="auth-field">Nom d’utilisateur<input name="username" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" placeholder="ex. manasse_01"></label>
           <label class="auth-field">Ville / province<input name="city" maxlength="80" placeholder="Kinshasa"></label>
-          <label class="auth-field">Présentation<textarea name="bio" maxlength="280" rows="3" placeholder="Présente-toi en quelques mots"></textarea></label>
+          <label class="auth-field">Présentation<textarea name="bio" maxlength="280" rows="3" placeholder="Parle de tes intérêts, de tes projets ou de ce que tu sais faire"></textarea></label>
+          <label class="auth-field">Lien vers ton CV (PDF ou page web)<input name="cv_url" type="url" maxlength="500" inputmode="url" placeholder="https://..."></label>
+          <p class="profile-cv-note">Ajoute un lien HTTPS vers ton CV hébergé en ligne. Vérifie les réglages de partage avant de le rendre accessible.</p>
+          <a class="profile-cv-cta" href="https://mnl-42.github.io/cv-express/" target="_blank" rel="noopener noreferrer">Tu n’as pas encore de CV ? Découvre CV Express ↗</a>
+          <div class="profile-cv-preview" id="profileCvPreview" hidden><span>CV ajouté à ton profil</span><a id="profileCvOpen" href="#" target="_blank" rel="noopener noreferrer">Ouvrir mon CV ↗</a></div>
           <button class="primary-button" type="submit">Enregistrer mon profil</button>
           <p class="auth-message" id="profileSaveMessage" role="status"></p>`;
         panel.insertAdjacentElement("afterend",form);
@@ -91,11 +101,14 @@
           const save=form.querySelector("button[type=submit]");
           const status=$("#profileSaveMessage");
           save.disabled=true; save.textContent="Enregistrement…";
-          const payload={id:user.id,display_name:String(data.get("display_name")||"").trim(),username:String(data.get("username")||"").trim().toLowerCase()||null,city:String(data.get("city")||"").trim(),bio:String(data.get("bio")||"").trim(),updated_at:new Date().toISOString()};
+          const cvUrl=String(data.get("cv_url")||"").trim();
+          if(cvUrl){try{if(new URL(cvUrl).protocol!=="https:")throw new Error();}catch{status.textContent="Le lien du CV doit être une adresse HTTPS valide.";status.classList.remove("success");save.disabled=false;save.textContent="Enregistrer mon profil";return;}}
+          const payload={id:user.id,display_name:String(data.get("display_name")||"").trim(),username:String(data.get("username")||"").trim().toLowerCase()||null,city:String(data.get("city")||"").trim(),bio:String(data.get("bio")||"").trim(),cv_url:cvUrl||null,updated_at:new Date().toISOString()};
           const {error}=await client.from("profiles").upsert(payload,{onConflict:"id"});
           save.disabled=false; save.textContent="Enregistrer mon profil";
           if(error){status.textContent=error.code==="23505"?"Ce nom d’utilisateur est déjà utilisé.":error.message;status.classList.remove("success");return;}
           if(nameNode) nameNode.textContent=payload.display_name;
+          renderCvLink(payload.cv_url);
           status.textContent="Profil enregistré.";status.classList.add("success");
         });
       }
@@ -106,6 +119,8 @@
       form.elements.username.value=profile?.username||"";
       form.elements.city.value=profile?.city||"";
       form.elements.bio.value=profile?.bio||"";
+      form.elements.cv_url.value=profile?.cv_url||"";
+      renderCvLink(profile?.cv_url||"");
     }
   }
 

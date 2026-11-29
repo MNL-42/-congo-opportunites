@@ -1,5 +1,5 @@
 /* Service worker v19 — réseau d'abord pour les contenus, cache de secours hors-ligne. */
-const CACHE_NAME = "congo-opportunites-v19";
+const CACHE_NAME = "congo-opportunites-v20";
 const CORE = [
  "./","./index.html","./manifest.json",
  "./css/style.css?v=20261127-1","./css/responsive.css?v=20261127-1","./css/opportunities.css?v=20261127-1",
